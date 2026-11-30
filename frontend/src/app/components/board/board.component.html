@@ -1,0 +1,44 @@
+<div class="page-shell" style="--page-w:1560px">
+  <app-page-header eyebrow="Job tracker" title="Application" accent="board" subtitle="Drag a card to another column to change its status.">
+    <button class="btn-primary" (click)="add()"><span class="plus">+</span> Add Application</button>
+  </app-page-header>
+
+  <p class="msg-error mb-2" *ngIf="errorMsg">{{ errorMsg }}</p>
+  <app-state *ngIf="loading" [loading]="true"></app-state>
+
+  <div class="board" *ngIf="!loading">
+    <section class="col" *ngFor="let c of columns" [ngClass]="'st-' + key(c.status)" [class.over]="overStatus === c.status"
+             (dragover)="onDragOver($event, c.status)" (dragleave)="onDragLeave(c.status)" (drop)="onDrop($event, c.status)">
+
+      <header class="col-head">
+        <app-status-badge [status]="c.status"></app-status-badge>
+        <span class="count">{{ c.items.length }}</span>
+      </header>
+
+      <div class="cards">
+        <article class="item" *ngFor="let a of c.items; trackBy: trackById" draggable="true"
+                 [class.dragging]="dragId === a.id" (dragstart)="onDragStart($event, a)" (dragend)="onDragEnd()" (click)="open(a)">
+          <div class="item-top">
+            <strong class="co">{{ a.companyName }}</strong>
+            <a *ngIf="a.jobUrl" class="job-link" [href]="url(a.jobUrl)" target="_blank" rel="noopener noreferrer"
+               title="Open job posting" (click)="$event.stopPropagation()"><app-icon name="link" [size]="14"></app-icon></a>
+          </div>
+          <div class="ti">{{ a.appliedTitle }}</div>
+          <div class="meta">
+            <span>{{ shortDate(a.applyDate) }}</span><span *ngIf="a.location">· {{ a.location }}</span>
+          </div>
+          <app-due-chip *ngIf="a.id && nextById.get(a.id) as n" [kind]="n.kind" [date]="n.date" [overdue]="n.overdue"></app-due-chip>
+
+          <div class="item-foot" (click)="$event.stopPropagation()">
+            <select class="move field-select" [value]="a.status" (change)="move(a, $any($event.target).value)" aria-label="Move to status">
+              <option *ngFor="let s of statuses" [value]="s">{{ s === a.status ? s : 'Move to ' + s }}</option>
+            </select>
+            <button type="button" class="btn-ghost btn-sm" (click)="edit(a)">Edit</button>
+          </div>
+        </article>
+
+        <p class="empty" *ngIf="!c.items.length">Drop a card here</p>
+      </div>
+    </section>
+  </div>
+</div>

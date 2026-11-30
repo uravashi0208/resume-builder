@@ -19,6 +19,8 @@
   --pink-soft:      #ffe9f2;
   --apricot:        #ffa94d;
   --mint:           #22c3a6;
+  --violet:         #8a3ffc;
+  --violet-soft:    #f3e8ff;
   --grad-brand:     linear-gradient(135deg, #5b3df5 0%, #8a3ffc 48%, #f0357f 100%);
   --grad-brand-soft:linear-gradient(135deg, #f1edff 0%, #ffe9f2 100%);
   --grad-aurora:    radial-gradient(60% 55% at 12% 8%,  rgba(139,120,255,.38) 0%, transparent 70%),
@@ -345,6 +347,9 @@ input, textarea, select { font-family: inherit; }
 
 .chip { display: inline-flex; align-items: center; gap: .4rem; padding: 4px 12px; border-radius: var(--r-pill); font-size: var(--fs-sm); font-weight: 600; color: var(--text-secondary); background: var(--bg-card); border: 1px solid var(--border); }
 .chip app-icon { color: var(--text-muted); }
+a.chip { color: var(--brand); }
+a.chip:hover { border-color: var(--border-brand); }
+a.chip app-icon { color: inherit; }
 
 .msg-error, .msg-success { font-size: var(--fs-sm); padding: .55rem .8rem; border-radius: var(--r-sm); border: 1px solid; }
 .msg-error   { color: var(--danger);  background: var(--danger-bg);  border-color: var(--danger-border); }
@@ -362,3 +367,12 @@ input, textarea, select { font-family: inherit; }
 .check input:focus-visible + .check-box { box-shadow: var(--focus-ring); }
 .opt.b { font-weight: 800; }
 .opt.i { font-style: italic; }
+
+/* ── Application status colours — used by the badge, summary tiles and board columns ── */
+.st-applied     { --st: var(--brand-dark); --st-bg: var(--brand-soft-2); }
+.st-interview   { --st: var(--warning);    --st-bg: var(--warning-bg); }
+.st-offer       { --st: var(--violet);     --st-bg: var(--violet-soft); }
+.st-accepted    { --st: var(--success);    --st-bg: var(--success-bg); }
+.st-rejected    { --st: var(--pink);       --st-bg: var(--pink-soft); }
+.st-withdrawn   { --st: var(--text-secondary); --st-bg: var(--bg-subtle); }
+.st-no-response { --st: var(--text-muted);     --st-bg: var(--bg-subtle); }

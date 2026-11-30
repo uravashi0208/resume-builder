@@ -162,6 +162,13 @@ Write once, use everywhere. All are declared in `SharedModule`.
 | `<app-page-header eyebrow title accent>` + `[meta]` slot | the `.page-head` markup of every page |
 | `<app-status-badge [status]>` | Applied / Accepted / Rejected pill (table, CV page) |
 | `<app-state [loading]` / `message>` | "Loading…" and empty states |
+| `<app-spinner [size]>` | the one loading spinner (used by `app-state` and the "server is waking up" banner) |
+| `<app-status-bar [items]>` | one thin bar split by status (dashboard pipeline, filter strip) |
+| `<app-status-filter [counts] [(value)]>` | applications summary strip: total + bar + clickable status pills = the status filter |
+| `<app-bar-chart [labels] [series]>` | small grouped bar chart in plain CSS (dashboard) |
+| `<app-due-chip kind date overdue>` | "Interview · 3 Dec 2026" / "Follow-up · overdue" pill (table, board, dashboard) |
+| `<app-count-up [value] suffix>` | number that counts up when it appears (respects reduced-motion) |
+| `<app-progress-ring [value]>` | animated circular progress; centre content is projected |
 | `<app-segmented-tabs [options] [(value)]>` | CV / Job description / Side by side switcher |
 | `<app-form-section title [card]>` | a titled form block (card on stacked pages, panel in the editor) |
 | `<app-array-field [array] [create] addLabel>` | every "list of rows + ✕ + + Add" (education, experience, skills, languages, competencies…) |
@@ -170,3 +177,6 @@ Write once, use everywhere. All are declared in `SharedModule`.
 The CV form itself lives in **one** place: `components/cv-form` (`<app-cv-form [form] section>`) with
 `services/cv-form.service.ts` (`build()` / `patch()`), used by both the Profile page and the Application editor.
 Section list + language levels: `models/cv-sections.ts`. Status values: `APPLICATION_STATUSES` in `models/application.model.ts`.
+
+Status colours live in ONE place: the global `.st-<status>` classes in `styles.css` (`--st`, `--st-bg`). Status list: `APPLICATION_STATUSES` in `models/application.model.ts` (keep in sync with `STATUSES` in `backend/controllers/applicationController.js`).
+Dashboard maths: `models/application-stats.ts` (pure functions). Dates: `shared/utils/date.ts`.

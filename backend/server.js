@@ -17,6 +17,11 @@ app.get("/", (req, res) => {
   res.send("Resume Builder API is running ✅");
 });
 
+// Tiny, DB-free endpoint for uptime pingers (UptimeRobot / cron-job.org) that keep a sleeping host awake.
+app.get("/health", (req, res) => {
+  res.status(200).send("ok");
+});
+
 app.use("/api/profiles", profileRoutes);
 app.use("/api/applications", applicationRoutes);
 
@@ -28,7 +33,13 @@ app.use((err, req, res, next) => {
   next(err);
 });
 
+// The first Firestore call has to open its connection (~1-3 s). Do that now, at boot, so the first
+// real request after a cold start is not slower than the next ones. (1 cheap read, result ignored.)
+const { db } = require("./config/firebaseAdmin");
+const warmUp = () => db.collection("profiles").limit(1).select().get().catch(() => {});
+
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
+  warmUp();
 });

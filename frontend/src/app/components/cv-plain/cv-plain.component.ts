@@ -3,9 +3,8 @@
 
 import { Component, Input, OnChanges } from '@angular/core';
 import { EducationItem, ExperienceItem, Profile, TechnicalSkillGroup } from '../../models/profile.model';
-import { htmlToPlainList, stripTags } from '../../shared/utils/text';
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+import { htmlToPlainList, normalizeUrl, stripTags } from '../../shared/utils/text';
+import { MONTHS } from '../../shared/utils/date';
 
 @Component({
   selector: 'app-cv-plain',
@@ -30,7 +29,7 @@ export class CvPlainComponent implements OnChanges {
 
     this.contact = [p.email, p.phone, p.location].map((x) => (x ?? '').trim()).filter(Boolean);
     this.links = (['linkedin', 'github', 'portfolio', 'twitter'] as const)
-      .map((k) => ({ label: LINK_LABELS[k], url: this.link(p.socialLinks?.[k]) }))
+      .map((k) => ({ label: LINK_LABELS[k], url: normalizeUrl(p.socialLinks?.[k]) }))
       .filter((l) => l.url);
 
     this.experience = (p.experience ?? []).filter((e) => e?.role?.trim() || e?.company?.trim());
@@ -80,11 +79,6 @@ export class CvPlainComponent implements OnChanges {
     return (list ?? []).map((x) => (x ?? '').trim()).filter(Boolean);
   }
 
-  private link(url?: string | null): string {
-    const v = (url ?? '').trim();
-    if (!v) return '';
-    return /^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v}`;
-  }
 }
 
 const LINK_LABELS = { linkedin: 'LinkedIn', github: 'GitHub', portfolio: 'Portfolio', twitter: 'Twitter' } as const;

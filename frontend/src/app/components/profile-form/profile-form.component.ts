@@ -26,7 +26,8 @@ export class ProfileFormComponent implements OnInit {
 
   ngOnInit(): void {
     this.profileService.getMyProfile().subscribe({
-      next: (profile) => this.cv.patch(this.form, profile),
+      // cached copy first, fresh copy later: never overwrite what the user has already typed
+      next: (profile) => { if (!this.form.dirty) this.cv.patch(this.form, profile); },
       error: () => { /* new user -> the empty form stays */ },
     });
   }

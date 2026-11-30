@@ -3,6 +3,11 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApplicationService } from '../../services/application.service';
 import { APPLICATION_STATUSES, Application, ApplicationStatus } from '../../models/application.model';
+import { nextDate } from '../../models/application-stats';
+import { downloadJson } from '../../shared/utils/download';
+import { normalizeUrl } from '../../shared/utils/text';
+import { shortDate, todayIso } from '../../shared/utils/date';
+import { StatusFilterValue } from '../../shared/components/status-filter/status-filter.component';
 
 const PAGE_SIZE = 15;
 
@@ -21,11 +26,17 @@ export class ApplicationsTableComponent implements OnInit {
 
   // Search + filter
   searchTerm = '';
-  statusFilter: 'All' | ApplicationStatus = 'All';
-  readonly statusOptions: ('All' | ApplicationStatus)[] = ['All', ...APPLICATION_STATUSES];
+  statusFilter: StatusFilterValue = 'All';
 
-  /** summary tiles above the table (rebuilt whenever the list is loaded) */
-  stats: { label: string; value: number; cls: string }[] = [];
+  /** how many applications each status has (feeds the summary strip; rebuilt whenever the list is loaded) */
+  counts: { status: ApplicationStatus; count: number }[] = [];
+
+  /** next interview / follow-up of each application (computed once per load) */
+  nextById = new Map<string, ReturnType<typeof nextDate>>();
+
+  exporting = false;
+  readonly shortDate = shortDate;
+  readonly url = normalizeUrl;
 
   // Pagination
   currentPage = 1;
@@ -43,7 +54,8 @@ export class ApplicationsTableComponent implements OnInit {
     this.applicationService.getMyApplications().subscribe({
       next: (apps) => {
         this.allApplications = apps;
-        this.stats = this.buildStats(apps);
+        this.counts = this.buildCounts(apps);
+        this.nextById = new Map(apps.filter((a) => a.id).map((a) => [a.id!, nextDate(a)]));
         this.applyFilters();
         this.loading = false;
       },
@@ -79,7 +91,7 @@ export class ApplicationsTableComponent implements OnInit {
     this.applyFilters();
   }
 
-  onStatusFilterChange(value: 'All' | ApplicationStatus) {
+  onStatusFilterChange(value: StatusFilterValue) {
     this.statusFilter = value;
     this.applyFilters();
   }
@@ -126,11 +138,23 @@ export class ApplicationsTableComponent implements OnInit {
     this.router.navigate(['/cv-view', app.id]);
   }
 
-  private buildStats(all: Application[]) {
-    const count = (status: ApplicationStatus) => all.filter((a) => a.status === status).length;
-    return [
-      { label: 'Total', value: all.length, cls: 'total' },
-      ...APPLICATION_STATUSES.map((s) => ({ label: s, value: count(s), cls: s.toLowerCase() })),
-    ];
+  /** "Export backup": downloads everything (profile + all applications with CV and job description) as one JSON file */
+  exportBackup() {
+    this.exporting = true;
+    this.errorMsg = '';
+    this.applicationService.exportBackup().subscribe({
+      next: (data) => {
+        downloadJson(`resume-builder-backup-${todayIso()}.json`, data);
+        this.exporting = false;
+      },
+      error: (err) => {
+        this.errorMsg = err?.error?.message || 'Could not create the backup. Please try again.';
+        this.exporting = false;
+      },
+    });
+  }
+
+  private buildCounts(all: Application[]) {
+    return APPLICATION_STATUSES.map((status) => ({ status, count: all.filter((a) => a.status === status).length }));
   }
 }

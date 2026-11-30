@@ -22,3 +22,10 @@ export function htmlToPlainList(html?: string | null): string {
   )
     .split(',').map((x) => x.trim()).filter(Boolean).join(', ');
 }
+
+/** "linkedin.com/in/x" -> "https://linkedin.com/in/x"; anything that already has a scheme is kept; empty stays empty */
+export function normalizeUrl(url?: string | null): string {
+  const v = (url ?? '').trim();
+  if (!v) return '';
+  return /^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v}`;
+}

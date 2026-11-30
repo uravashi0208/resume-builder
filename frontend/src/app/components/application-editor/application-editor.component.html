@@ -30,9 +30,28 @@
           <app-input-field label="Location" placeholder="e.g. Bangalore, India" formControlName="location"></app-input-field>
           <app-select-field label="Status" [options]="statusOptions" formControlName="status"></app-select-field>
         </div>
+        <app-input-field label="Job Link" type="url" placeholder="https://company.com/careers/12345" hint="Link to the original job posting" formControlName="jobUrl"></app-input-field>
         <app-rich-editor label="Job Description" placeholder="Paste the job description here, so you can read it later..."
           minHeight="220px" formControlName="jobDescription"></app-rich-editor>
       </app-form-section>
+
+      <ng-container *ngIf="activeSection === 'tracking'" formGroupName="company">
+        <app-form-section title="Interview & Follow-up">
+          <div class="d-grid grid-2 gap-3">
+            <app-date-picker label="Interview Date" formControlName="interviewDate"></app-date-picker>
+            <app-date-picker label="Follow-up Date" formControlName="followUpDate"></app-date-picker>
+          </div>
+          <p class="note">Active applications (Applied / Interview / Offer) show up under “Needs attention” on your dashboard when these dates are close.</p>
+        </app-form-section>
+
+        <app-form-section title="Recruiter Contact">
+          <app-input-field label="Name" placeholder="e.g. Rita Kowalska" formControlName="recruiterName"></app-input-field>
+          <div class="d-grid grid-2 gap-3">
+            <app-input-field label="Email" type="email" placeholder="recruiter@company.com" formControlName="recruiterEmail"></app-input-field>
+            <app-input-field label="Phone" placeholder="+48 123 456 789" formControlName="recruiterPhone"></app-input-field>
+          </div>
+        </app-form-section>
+      </ng-container>
 
       <app-cv-form *ngIf="activeSection !== 'company'" [form]="profileForm" [section]="$any(activeSection)"></app-cv-form>
 

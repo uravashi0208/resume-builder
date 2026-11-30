@@ -1,13 +1,89 @@
-<div class="page-shell" style="--page-w:1100px">
-  <app-page-header eyebrow="Overview" title="My" accent="dashboard">
-    <button class="btn-primary" *ngIf="profile" (click)="edit()">Edit Profile</button>
-  </app-page-header>
+<div class="page-shell dash" style="--page-w:1180px">
 
-  <app-state *ngIf="loading" [loading]="true"></app-state>
+  <!-- ═════════ Hero ═════════ -->
+  <section class="hero">
+    <span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
 
-  <app-state *ngIf="!loading && notFound" [card]="true" message="You haven't created a profile yet.">
-    <button class="btn-primary" (click)="edit()">Create Profile</button>
-  </app-state>
+    <div class="hero-top">
+      <div class="hero-text">
+        <p class="kicker">{{ dateLabel }}</p>
+        <h1 class="hero-title">{{ greeting }}<ng-container *ngIf="firstName">, <em>{{ firstName }}</em></ng-container></h1>
+        <p class="hero-sub">{{ headline }}</p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn-primary" (click)="addApplication()">+ Add Application</button>
+        <button class="btn-light" (click)="edit()">Edit Profile</button>
+      </div>
+    </div>
 
-  <app-cv-plain *ngIf="profile" [profile]="profile"></app-cv-plain>
+    <div class="kpis" *ngIf="stats && stats.total > 0">
+      <div class="kpi" *ngFor="let k of kpis; let i = index" [style.--i]="i">
+        <span class="kpi-n"><app-count-up [value]="k.value"></app-count-up></span>
+        <span class="kpi-l">{{ k.label }}</span>
+        <span class="kpi-h">{{ k.hint }}</span>
+      </div>
+      <div class="kpi kpi-ring">
+        <app-progress-ring [value]="stats.interviewRate" [size]="104" [stroke]="9">
+          <span class="ring-n"><app-count-up [value]="stats.interviewRate" suffix="%"></app-count-up></span>
+        </app-progress-ring>
+        <span class="kpi-l">Interview rate</span>
+      </div>
+    </div>
+
+    <div class="hero-empty" *ngIf="stats && stats.total === 0">
+      <p>Track every company you apply to — status, job description, interview dates and the CV you sent.</p>
+      <button class="btn-primary" (click)="addApplication()">Add your first application</button>
+    </div>
+
+    <app-spinner class="hero-spin" *ngIf="statsLoading" [size]="22"></app-spinner>
+  </section>
+
+  <!-- no profile yet -->
+  <div class="nudge card reveal" *ngIf="profileChecked && !hasProfile" style="--i:1">
+    <div><strong>Set up your profile</strong><span>Your CV details are filled into every new application automatically.</span></div>
+    <button class="btn-primary btn-sm" (click)="edit()">Create profile</button>
+  </div>
+
+  <!-- ═════════ Panels ═════════ -->
+  <ng-container *ngIf="stats && stats.total > 0">
+    <div class="panels">
+
+      <section class="card panel reveal" style="--i:1">
+        <header class="panel-head"><h3>Applications per month</h3><span>last 6 months</span></header>
+        <app-bar-chart [labels]="chartLabels" [titles]="chartTitles" [series]="chartSeries"></app-bar-chart>
+        <p class="note">Interviews = applications from that month that reached an interview.</p>
+      </section>
+
+      <section class="card panel reveal" style="--i:2">
+        <header class="panel-head"><h3>Needs attention</h3><span>interviews &amp; follow-ups</span></header>
+        <p class="note empty" *ngIf="!stats.upcoming.length">Nothing due. Add an interview or follow-up date to an application and it will show up here.</p>
+        <a class="up-row" *ngFor="let u of stats.upcoming" [routerLink]="['/cv-view', u.id]"
+           [class.interview]="u.kind === 'Interview'" [class.overdue]="u.overdue">
+          <span class="cal"><b>{{ parts(u.date).day }}</b><small>{{ parts(u.date).month }}</small></span>
+          <span class="up-text">
+            <strong>{{ u.company }}</strong>
+            <span class="text-muted">{{ u.title }}</span>
+          </span>
+          <app-due-chip [kind]="u.kind" [date]="u.date" [overdue]="u.overdue"></app-due-chip>
+        </a>
+      </section>
+    </div>
+
+    <section class="card panel pipeline reveal" style="--i:3">
+      <header class="panel-head"><h3>Your pipeline</h3><span>how far your applications get</span></header>
+
+      <div class="funnel">
+        <div class="step" *ngFor="let f of stats.funnel" [ngClass]="'st-' + key(f.status)">
+          <span class="step-l"><i></i>{{ f.label }}</span>
+          <span class="track"><span class="fill" [style.width.%]="f.pct"></span></span>
+          <span class="step-n"><b>{{ f.count }}</b> <small>{{ f.pct }}%</small></span>
+        </div>
+      </div>
+
+      <app-status-bar class="stack" [items]="stats.byStatus"></app-status-bar>
+      <div class="legend">
+        <span *ngFor="let s of stats.byStatus" [ngClass]="'st-' + key(s.status)"><i></i>{{ s.status }} <b>{{ s.count }}</b></span>
+      </div>
+    </section>
+  </ng-container>
 </div>

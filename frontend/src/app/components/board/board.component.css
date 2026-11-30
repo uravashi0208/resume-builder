@@ -1,0 +1,39 @@
+/* Board layout. Colours per status come from the global `.st-*` classes (--st / --st-bg). */
+
+.plus { font-size: 1.1rem; line-height: 0; }
+
+.board { display: flex; align-items: flex-start; gap: 1rem; overflow-x: auto; padding-bottom: 1rem; }
+
+.col {
+  flex: 0 0 268px; display: flex; flex-direction: column; gap: .7rem; padding: .8rem;
+  background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid var(--st, var(--brand)); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-xs); transition: background var(--t-fast), border-color var(--t-fast);
+}
+.col.over { background: var(--st-bg, var(--bg-subtle)); border-color: var(--st, var(--brand)); }
+
+.col-head { display: flex; align-items: center; justify-content: space-between; }
+.count { min-width: 24px; padding: 1px 8px; text-align: center; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: 700; color: var(--text-secondary); background: var(--bg-subtle); }
+
+.cards { display: flex; flex-direction: column; gap: .6rem; min-height: 64px; }
+
+.item {
+  display: flex; flex-direction: column; gap: .3rem; padding: .75rem .8rem; cursor: grab;
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: var(--shadow-xs);
+  transition: border-color var(--t-fast), box-shadow var(--t-fast), opacity var(--t-fast);
+}
+.item:hover { border-color: var(--border-brand); box-shadow: 0 2px 12px var(--brand-glow); }
+.item:active { cursor: grabbing; }
+.item.dragging { opacity: .4; }
+
+.item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+.co { font-size: var(--fs-md); color: var(--text-primary); word-break: break-word; }
+.job-link { display: inline-flex; flex: none; color: var(--brand); }
+.job-link:hover { color: var(--brand-dark); }
+.ti { font-size: var(--fs-sm); color: var(--text-secondary); }
+.meta { display: flex; flex-wrap: wrap; gap: 0 .35rem; font-size: var(--fs-xs); color: var(--text-muted); }
+app-due-chip { align-self: flex-start; }
+
+.item-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .3rem; }
+.move { width: auto; flex: 1; min-width: 0; padding: .3rem .5rem; font-size: var(--fs-xs); border-radius: var(--r-sm); }
+
+.empty { padding: 1rem .5rem; text-align: center; font-size: var(--fs-sm); color: var(--text-muted); border: 1px dashed var(--border); border-radius: var(--r-md); }

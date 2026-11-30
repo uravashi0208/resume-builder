@@ -1,17 +1,15 @@
 <div class="page-shell">
   <app-page-header eyebrow="Job tracker" title="My" accent="applications">
+    <button class="btn-secondary" (click)="exportBackup()" [disabled]="exporting" title="Download all your applications, CVs and job descriptions as one JSON file">
+      <app-icon name="download" [size]="15"></app-icon> {{ exporting ? 'Preparing…' : 'Export backup' }}
+    </button>
     <button class="btn-primary" (click)="addApplication()"><span class="plus">+</span> Add Application</button>
   </app-page-header>
 
-  <!-- Summary tiles -->
-  <div class="stats d-grid" *ngIf="!loading">
-    <div class="stat glass" *ngFor="let s of stats" [ngClass]="s.cls">
-      <span class="stat-n">{{ s.value }}</span>
-      <span class="stat-l">{{ s.label }}</span>
-    </div>
-  </div>
+  <!-- Summary + status filter -->
+  <app-status-filter *ngIf="!loading" [counts]="counts" [value]="statusFilter" (valueChange)="onStatusFilterChange($event)"></app-status-filter>
 
-  <!-- Search + Status filter -->
+  <!-- Search -->
   <div class="d-flex align-center gap-3 mb-2">
     <app-input-field
       placeholder="Search by company, title or location..."
@@ -19,14 +17,6 @@
       (input)="onSearchChange($any($event.target).value)"
       class="flex-1" style="max-width:340px">
     </app-input-field>
-
-    <select
-      class="field-select status-select"
-      [value]="statusFilter"
-      (change)="onStatusFilterChange($any($event.target).value)"
-    >
-      <option *ngFor="let s of statusOptions" [value]="s">{{ s }}</option>
-    </select>
   </div>
 
   <p class="msg-error" *ngIf="errorMsg">{{ errorMsg }}</p>
@@ -42,16 +32,23 @@
           <th>Apply Date</th>
           <th>Location</th>
           <th>Status</th>
+          <th>Next</th>
           <th>Action</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let app of pagedApplications">
-          <td>{{ app.companyName }}</td>
+          <td class="company">
+            {{ app.companyName }}
+            <a *ngIf="app.jobUrl" class="job-link" [href]="url(app.jobUrl)" target="_blank" rel="noopener noreferrer" title="Open job posting"><app-icon name="link" [size]="14"></app-icon></a>
+          </td>
           <td>{{ app.appliedTitle }}</td>
-          <td>{{ app.applyDate }}</td>
+          <td class="nowrap">{{ shortDate(app.applyDate) }}</td>
           <td>{{ app.location }}</td>
           <td><app-status-badge [status]="app.status"></app-status-badge></td>
+          <td>
+            <app-due-chip *ngIf="app.id && nextById.get(app.id) as n" [kind]="n.kind" [date]="n.date" [overdue]="n.overdue"></app-due-chip>
+          </td>
           <td><div class="d-flex align-center flex-wrap gap-2">
             <button class="btn-ghost btn-sm" (click)="viewCv(app)">View CV</button>
             <button class="btn-ghost btn-sm" (click)="editApplication(app)">Edit</button>
@@ -60,7 +57,7 @@
         </tr>
 
         <tr *ngIf="pagedApplications.length === 0">
-          <td colspan="6" class="empty-row text-center text-muted">No applications found.</td>
+          <td colspan="7" class="empty-row text-center text-muted">No applications found.</td>
         </tr>
       </tbody>
     </table>

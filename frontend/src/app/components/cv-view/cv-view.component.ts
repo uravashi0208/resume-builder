@@ -8,7 +8,8 @@ import { ProfileService } from '../../services/profile.service';
 import { Application } from '../../models/application.model';
 import { Profile } from '../../models/profile.model';
 import { TabOption } from '../../shared/components/segmented-tabs/segmented-tabs.component';
-import { stripTags } from '../../shared/utils/text';
+import { normalizeUrl, stripTags } from '../../shared/utils/text';
+import { shortDate } from '../../shared/utils/date';
 
 type View = 'cv' | 'jd' | 'both';
 
@@ -29,6 +30,7 @@ export class CvViewComponent implements OnInit {
   hasJobDescription = false;
   loading = true;
   view: View = 'cv';
+  readonly shortDate = shortDate;
 
   constructor(
     private profileService: ProfileService,
@@ -61,6 +63,14 @@ export class CvViewComponent implements OnInit {
   private show(p: Profile) {
     this.profile = p;
     this.loading = false;
+  }
+
+  get jobLink(): string { return normalizeUrl(this.application?.jobUrl); }
+  /** phone number reduced to what a tel: link needs */
+  get telHref(): string { return (this.application?.recruiterPhone ?? '').replace(/[^\d+]/g, ''); }
+  get hasRecruiter(): boolean {
+    const a = this.application;
+    return !!(a?.recruiterName || a?.recruiterEmail || a?.recruiterPhone);
   }
 
   setView(v: string) {

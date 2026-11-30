@@ -7,9 +7,17 @@
     [subtitle]="application?.appliedTitle || ''">
 
     <div meta class="chips" *ngIf="application">
-      <span class="chip" *ngIf="application.applyDate"><app-icon name="calendar" [size]="14"></app-icon>{{ application.applyDate }}</span>
+      <span class="chip" *ngIf="application.applyDate"><app-icon name="calendar" [size]="14"></app-icon>Applied {{ shortDate(application.applyDate) }}</span>
       <span class="chip" *ngIf="application.location"><app-icon name="pin" [size]="14"></app-icon>{{ application.location }}</span>
       <app-status-badge [status]="application.status"></app-status-badge>
+      <a class="chip" *ngIf="jobLink" [href]="jobLink" target="_blank" rel="noopener noreferrer"><app-icon name="link" [size]="14"></app-icon>Job posting</a>
+      <span class="chip" *ngIf="application.interviewDate"><app-icon name="calendar" [size]="14"></app-icon>Interview {{ shortDate(application.interviewDate) }}</span>
+      <span class="chip" *ngIf="application.followUpDate"><app-icon name="calendar" [size]="14"></app-icon>Follow-up {{ shortDate(application.followUpDate) }}</span>
+    </div>
+    <div meta class="chips" *ngIf="hasRecruiter">
+      <span class="chip" *ngIf="application?.recruiterName"><app-icon name="user" [size]="14"></app-icon>{{ application?.recruiterName }}</span>
+      <a class="chip" *ngIf="application?.recruiterEmail" [href]="'mailto:' + application?.recruiterEmail"><app-icon name="mail" [size]="14"></app-icon>{{ application?.recruiterEmail }}</a>
+      <a class="chip" *ngIf="telHref" [href]="'tel:' + telHref"><app-icon name="phone" [size]="14"></app-icon>{{ application?.recruiterPhone }}</a>
     </div>
 
     <button class="btn-secondary" (click)="back()"><app-icon name="back" [size]="14"></app-icon> Back</button>

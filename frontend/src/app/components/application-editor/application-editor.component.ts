@@ -4,6 +4,7 @@
 
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { forkJoin } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApplicationService } from '../../services/application.service';
 import { ProfileService } from '../../services/profile.service';
@@ -19,7 +20,11 @@ import { NavItem } from '../../shared/components/side-nav/side-nav.component';
   styleUrls: ['./application-editor.component.css'],
 })
 export class ApplicationEditorComponent implements OnInit {
-  readonly sections: NavItem[] = [{ key: 'company', label: 'Company Details' }, ...CV_SECTIONS];
+  readonly sections: NavItem[] = [
+    { key: 'company', label: 'Company Details' },
+    { key: 'tracking', label: 'Tracking & Contact' },
+    ...CV_SECTIONS,
+  ];
   readonly statusOptions = APPLICATION_STATUSES.map((s) => ({ value: s, label: s }));
 
   activeSection = 'company';
@@ -48,6 +53,12 @@ export class ApplicationEditorComponent implements OnInit {
         location: [''],
         status: ['Applied', Validators.required],
         jobDescription: [''],
+        jobUrl: [''],
+        interviewDate: [''],
+        followUpDate: [''],
+        recruiterName: [''],
+        recruiterEmail: ['', Validators.email],
+        recruiterPhone: [''],
       }),
       profile: this.cv.build(),
     });
@@ -90,6 +101,8 @@ export class ApplicationEditorComponent implements OnInit {
     }
     this.applicationService.getApplicationById(this.editingId).subscribe({
       next: (app) => {
+        // cached copy first, fresh copy later: never overwrite what the user has already typed
+        if (this.form.dirty) return;
         const { profile, ...company } = app;
         this.form.get('company')?.patchValue(company);
         if (profile) {
@@ -110,7 +123,10 @@ export class ApplicationEditorComponent implements OnInit {
 
   private loadBaseProfile() {
     this.profileService.getMyProfile().subscribe({
-      next: (profile) => { this.cv.patch(this.profileForm, profile); this.loading = false; },
+      next: (profile) => {
+        if (!this.form.dirty) this.cv.patch(this.profileForm, profile);   // same rule: keep what the user typed
+        this.loading = false;
+      },
       error: () => { this.loading = false; },   // new user: the empty form stays
     });
   }
@@ -129,18 +145,14 @@ export class ApplicationEditorComponent implements OnInit {
     // the CV content is stored INSIDE the application, so applications don't overwrite each other
     const payload = { ...this.form.get('company')?.value, profile: profileData };
 
-    this.profileService.saveProfile(profileData).subscribe({
-      next: () => {
-        const request$ = this.editingId
-          ? this.applicationService.updateApplication(this.editingId, payload)
-          : this.applicationService.createApplication(payload);
+    // both calls are independent -> run them together (one wait instead of two)
+    const saveApplication$ = this.editingId
+      ? this.applicationService.updateApplication(this.editingId, payload)
+      : this.applicationService.createApplication(payload);
 
-        request$.subscribe({
-          next: () => { this.saving = false; this.router.navigate(['/applications']); },
-          error: (err) => { this.saving = false; this.errorMsg = err?.error?.message || 'Failed to save application.'; },
-        });
-      },
-      error: (err) => { this.saving = false; this.errorMsg = err?.error?.message || 'Failed to save profile.'; },
+    forkJoin([this.profileService.saveProfile(profileData), saveApplication$]).subscribe({
+      next: () => { this.saving = false; this.router.navigate(['/applications']); },
+      error: (err) => { this.saving = false; this.errorMsg = err?.error?.message || 'Failed to save application.'; },
     });
   }
 

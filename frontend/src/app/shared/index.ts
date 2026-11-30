@@ -19,3 +19,10 @@ export { StateComponent }                      from './components/state/state.co
 export { SegmentedTabsComponent, TabOption }   from './components/segmented-tabs/segmented-tabs.component';
 export { FormSectionComponent }                from './components/form-section/form-section.component';
 export { ArrayFieldComponent }                 from './components/array-field/array-field.component';
+export { SpinnerComponent }                    from './components/spinner/spinner.component';
+export { StatusBarComponent, StatusCount }     from './components/status-bar/status-bar.component';
+export { StatusFilterComponent, StatusFilterValue } from './components/status-filter/status-filter.component';
+export { BarChartComponent, BarSeries }        from './components/bar-chart/bar-chart.component';
+export { DueChipComponent }                    from './components/due-chip/due-chip.component';
+export { CountUpComponent }                    from './components/count-up/count-up.component';
+export { ProgressRingComponent }               from './components/progress-ring/progress-ring.component';

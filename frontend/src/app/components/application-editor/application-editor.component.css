@@ -29,3 +29,5 @@
   :host ::ng-deep .rail .side-nav { flex-direction: row; overflow-x: auto; }
   :host ::ng-deep .rail .nav-item { white-space: nowrap; }
 }
+
+.note { font-size: var(--fs-sm); color: var(--text-muted); }

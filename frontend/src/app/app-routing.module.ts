@@ -6,6 +6,7 @@ import { LoginComponent }             from './components/login/login.component';
 import { RegisterComponent }          from './components/register/register.component';
 import { ProfileFormComponent }       from './components/profile-form/profile-form.component';
 import { DashboardComponent }         from './components/dashboard/dashboard.component';
+import { BoardComponent }               from './components/board/board.component';
 import { ApplicationsTableComponent } from './components/applications-table/applications-table.component';
 import { ApplicationEditorComponent } from './components/application-editor/application-editor.component';
 import { CvViewComponent }            from './components/cv-view/cv-view.component';
@@ -18,6 +19,7 @@ const routes: Routes = [
   { path: 'dashboard',                component: DashboardComponent,          canActivate: [AuthGuard] },
   { path: 'profile-form',             component: ProfileFormComponent,        canActivate: [AuthGuard] },
   { path: 'applications',             component: ApplicationsTableComponent,  canActivate: [AuthGuard] },
+  { path: 'board',                    component: BoardComponent,             canActivate: [AuthGuard] },
   { path: 'applications/new',         component: ApplicationEditorComponent,  canActivate: [AuthGuard] },
   { path: 'applications/edit/:id',    component: ApplicationEditorComponent,  canActivate: [AuthGuard] },
   { path: 'cv-view',                  component: CvViewComponent,             canActivate: [AuthGuard] },

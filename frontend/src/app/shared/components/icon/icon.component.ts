@@ -3,7 +3,8 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 
 export type IconName =
   | 'logo' | 'back' | 'close' | 'arrow-right' | 'logout' | 'check'
-  | 'calendar' | 'pin' | 'eye' | 'eye-off' | 'grip' | 'chevron-up' | 'chevron-down';
+  | 'calendar' | 'pin' | 'eye' | 'eye-off' | 'grip' | 'chevron-up' | 'chevron-down'
+  | 'link' | 'user' | 'mail' | 'phone' | 'download';
 
 /** viewBox size + stroke width of each icon */
 const META: Record<IconName, { box: number; sw: number }> = {
@@ -20,6 +21,11 @@ const META: Record<IconName, { box: number; sw: number }> = {
   grip:          { box: 20, sw: 1.6 },
   'chevron-up':  { box: 20, sw: 1.8 },
   'chevron-down':{ box: 20, sw: 1.8 },
+  link:          { box: 20, sw: 1.7 },
+  user:          { box: 20, sw: 1.6 },
+  mail:          { box: 20, sw: 1.6 },
+  phone:         { box: 20, sw: 1.6 },
+  download:      { box: 20, sw: 1.8 },
 };
 
 @Component({
@@ -54,6 +60,11 @@ const META: Record<IconName, { box: number; sw: number }> = {
         <circle cx="7.5" cy="10" r="1.4" fill="currentColor" stroke="none"/><circle cx="12.5" cy="10" r="1.4" fill="currentColor" stroke="none"/>
         <circle cx="7.5" cy="15" r="1.4" fill="currentColor" stroke="none"/><circle cx="12.5" cy="15" r="1.4" fill="currentColor" stroke="none"/>
       </ng-container>
+      <ng-container *ngSwitchCase="'link'"><path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5l-1 1"/><path d="M11.5 8.5a3.5 3.5 0 0 0-5 0L4 11a3.5 3.5 0 0 0 5 5l1-1"/></ng-container>
+      <ng-container *ngSwitchCase="'user'"><circle cx="10" cy="6.5" r="3"/><path d="M3.5 17c.6-3.2 3.2-5 6.5-5s5.9 1.8 6.5 5"/></ng-container>
+      <ng-container *ngSwitchCase="'mail'"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M3 6l7 5 7-5"/></ng-container>
+      <path *ngSwitchCase="'phone'" d="M6.5 3h2l1 3.2-1.6 1.1a9 9 0 0 0 3.8 3.8l1.1-1.6 3.2 1v2A2.5 2.5 0 0 1 13.5 16 11.5 11.5 0 0 1 4 6.5 2.5 2.5 0 0 1 6.5 3z"/>
+      <path *ngSwitchCase="'download'" d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M3.5 15.5h13"/>
       <path *ngSwitchCase="'chevron-up'" d="M5 12l5-5 5 5"/>
       <path *ngSwitchCase="'chevron-down'" d="M5 8l5 5 5-5"/>
       <path *ngSwitchCase="'eye-off'" d="M3 3l14 14M8.2 4.8A8 8 0 0 1 10 4.5c5.5 0 8.5 5.5 8.5 5.5a14 14 0 0 1-2.6 3.2M5.6 6.2A14 14 0 0 0 1.5 10S4.5 15.5 10 15.5c1.2 0 2.3-.3 3.3-.7M8.6 8.6a2.5 2.5 0 0 0 2.8 2.8"/>

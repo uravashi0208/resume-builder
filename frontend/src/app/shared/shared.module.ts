@@ -22,6 +22,13 @@ import { BrandComponent } from './components/brand/brand.component';
 import { PageHeaderComponent } from './components/page-header/page-header.component';
 import { StatusBadgeComponent } from './components/status-badge/status-badge.component';
 import { StateComponent } from './components/state/state.component';
+import { SpinnerComponent } from './components/spinner/spinner.component';
+import { StatusBarComponent } from './components/status-bar/status-bar.component';
+import { StatusFilterComponent } from './components/status-filter/status-filter.component';
+import { BarChartComponent } from './components/bar-chart/bar-chart.component';
+import { DueChipComponent } from './components/due-chip/due-chip.component';
+import { CountUpComponent } from './components/count-up/count-up.component';
+import { ProgressRingComponent } from './components/progress-ring/progress-ring.component';
 import { SegmentedTabsComponent } from './components/segmented-tabs/segmented-tabs.component';
 import { FormSectionComponent } from './components/form-section/form-section.component';
 import { ArrayFieldComponent } from './components/array-field/array-field.component';
@@ -42,6 +49,13 @@ const SHARED_COMPONENTS = [
   PageHeaderComponent,
   StatusBadgeComponent,
   StateComponent,
+  SpinnerComponent,
+  StatusBarComponent,
+  StatusFilterComponent,
+  BarChartComponent,
+  DueChipComponent,
+  CountUpComponent,
+  ProgressRingComponent,
   SegmentedTabsComponent,
   FormSectionComponent,
   ArrayFieldComponent,
