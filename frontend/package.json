@@ -4,7 +4,8 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build"
+    "build": "ng build",
+    "check:css": "node scripts/check-css-collisions.js"
   },
   "private": true,
   "dependencies": {
@@ -25,6 +26,7 @@
     "@tiptap/pm": "^2.27.3",
     "@tiptap/starter-kit": "^2.27.3",
     "firebase": "^10.11.0",
+    "pdfmake": "^0.3.15",
     "rxjs": "~7.8.0",
     "tslib": "^2.6.0",
     "zone.js": "~0.14.4"

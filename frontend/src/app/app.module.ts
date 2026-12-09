@@ -20,6 +20,7 @@ import { CvSectionComponent }          from './components/cv-plain/cv-section.co
 import { CvFormComponent }             from './components/cv-form/cv-form.component';
 import { WakeBannerComponent }         from './components/wake-banner/wake-banner.component';
 import { BoardComponent }              from './components/board/board.component';
+import { CoverLetterComponent }        from './components/cover-letter/cover-letter.component';
 
 // ── HTTP interceptors (order = outermost first) ─────────────────────────────
 import { ApiStatusInterceptor } from './interceptors/api-status.interceptor';
@@ -44,6 +45,7 @@ import { SharedModule } from './shared/shared.module';
     CvFormComponent,
     WakeBannerComponent,
     BoardComponent,
+    CoverLetterComponent,
   ],
   imports: [
     BrowserModule,

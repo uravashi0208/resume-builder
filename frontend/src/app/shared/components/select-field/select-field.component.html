@@ -14,7 +14,7 @@
       [class.is-invalid]="isInvalid"
       [style.fontFamily]="fontPreview && value ? $any(value) : null"
     >
-      <option value="" disabled selected hidden>{{ placeholder }}</option>
+      <option value="" [disabled]="!allowEmpty" [hidden]="!allowEmpty" [selected]="!value">{{ placeholder }}</option>
       <option
         *ngFor="let opt of options"
         [value]="opt.value"

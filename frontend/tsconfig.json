@@ -1,5 +1,7 @@
 {
   "compileOnSave": false,
+  "files": ["src/main.ts"],
+  "include": ["src/**/*.d.ts"],
   "compilerOptions": {
     "outDir": "./dist/out-tsc",
     "forceConsistentCasingInFileNames": true,

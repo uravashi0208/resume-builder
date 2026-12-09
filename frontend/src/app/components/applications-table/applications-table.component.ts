@@ -1,7 +1,9 @@
 // src/app/components/applications-table/applications-table.component.ts
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { ApplicationService } from '../../services/application.service';
+import { Subject, of } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, map, switchMap, takeUntil } from 'rxjs/operators';
+import { ApplicationService, SearchHit } from '../../services/application.service';
 import { APPLICATION_STATUSES, Application, ApplicationStatus } from '../../models/application.model';
 import { nextDate } from '../../models/application-stats';
 import { downloadJson } from '../../shared/utils/download';
@@ -16,7 +18,7 @@ const PAGE_SIZE = 15;
   templateUrl: './applications-table.component.html',
   styleUrls: ['./applications-table.component.css'],
 })
-export class ApplicationsTableComponent implements OnInit {
+export class ApplicationsTableComponent implements OnInit, OnDestroy {
   allApplications: Application[] = [];
   filteredApplications: Application[] = [];
   pagedApplications: Application[] = [];
@@ -35,6 +37,14 @@ export class ApplicationsTableComponent implements OnInit {
   nextById = new Map<string, ReturnType<typeof nextDate>>();
 
   exporting = false;
+
+  /** words found in a job description (asked from the server while you type) */
+  private jdTerm = '';
+  private jdHits = new Map<string, string>();
+  /** per application: the text around the hit, split so the hit can be highlighted */
+  snippetById = new Map<string, { before: string; hit: string; after: string }>();
+  private search$ = new Subject<string>();
+  private destroy$ = new Subject<void>();
   readonly shortDate = shortDate;
   readonly url = normalizeUrl;
 
@@ -47,6 +57,28 @@ export class ApplicationsTableComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadApplications();
+
+    // Typing filters the list at once (company / title / location). 350 ms after you stop, the server is also asked,
+    // because only it can look inside the job descriptions; its answer is added to the list.
+    this.search$.pipe(
+      debounceTime(350),
+      distinctUntilChanged(),
+      switchMap((q) =>
+        (q.length >= 2 ? this.applicationService.searchApplications(q).pipe(catchError(() => of(null))) : of([] as SearchHit[]))
+          .pipe(map((hits) => ({ q, hits })))
+      ),
+      takeUntil(this.destroy$)
+    ).subscribe(({ q, hits }) => {
+      if (!hits) return;                                   // search failed -> keep the instant local result
+      this.jdTerm = q;
+      this.jdHits = new Map(hits.map((h) => [h.id, h.snippet]));
+      this.applyFilters();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   loadApplications() {
@@ -70,12 +102,19 @@ export class ApplicationsTableComponent implements OnInit {
   applyFilters() {
     const term = this.searchTerm.trim().toLowerCase();
 
+    // the server answer only counts while it belongs to what is typed right now
+    const serverHits = term && term === this.jdTerm ? this.jdHits : new Map<string, string>();
+    this.snippetById = new Map(
+      [...serverHits].filter(([, text]) => text).map(([id, text]) => [id, this.splitSnippet(text, term)])
+    );
+
     this.filteredApplications = this.allApplications.filter((app) => {
       const matchesSearch =
         !term ||
         app.companyName?.toLowerCase().includes(term) ||
         app.appliedTitle?.toLowerCase().includes(term) ||
-        app.location?.toLowerCase().includes(term);
+        app.location?.toLowerCase().includes(term) ||
+        (!!app.id && serverHits.has(app.id));
 
       const matchesStatus = this.statusFilter === 'All' || app.status === this.statusFilter;
 
@@ -89,6 +128,15 @@ export class ApplicationsTableComponent implements OnInit {
   onSearchChange(value: string) {
     this.searchTerm = value;
     this.applyFilters();
+    this.search$.next(value.trim().toLowerCase());
+  }
+
+  /** "…We use React and Node…" -> { before: '…We use ', hit: 'React', after: ' and Node…' } (first word that matches) */
+  private splitSnippet(text: string, term: string) {
+    const lower = text.toLowerCase();
+    const found = term.split(/\s+/).map((t) => ({ t, i: lower.indexOf(t) })).filter((x) => x.i >= 0).sort((a, b) => a.i - b.i)[0];
+    if (!found) return { before: text, hit: '', after: '' };
+    return { before: text.slice(0, found.i), hit: text.slice(found.i, found.i + found.t.length), after: text.slice(found.i + found.t.length) };
   }
 
   onStatusFilterChange(value: StatusFilterValue) {
@@ -118,6 +166,11 @@ export class ApplicationsTableComponent implements OnInit {
   // ---------- Navigation ----------
   addApplication() {
     this.router.navigate(['/applications/new']);
+  }
+
+  /** new application, pre-filled with this one (CV, job description, cover letter, details) */
+  cloneApplication(app: Application) {
+    this.router.navigate(['/applications/new'], { queryParams: { from: app.id } });
   }
 
   editApplication(app: Application) {

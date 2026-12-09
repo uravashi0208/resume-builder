@@ -12,10 +12,10 @@
   <!-- Search -->
   <div class="d-flex align-center gap-3 mb-2">
     <app-input-field
-      placeholder="Search by company, title or location..."
+      placeholder="Search company, title, location or job description…"
       [externalValue]="searchTerm"
       (input)="onSearchChange($any($event.target).value)"
-      class="flex-1" style="max-width:340px">
+      class="flex-1" style="max-width:420px">
     </app-input-field>
   </div>
 
@@ -41,10 +41,11 @@
           <td class="company">
             {{ app.companyName }}
             <a *ngIf="app.jobUrl" class="job-link" [href]="url(app.jobUrl)" target="_blank" rel="noopener noreferrer" title="Open job posting"><app-icon name="link" [size]="14"></app-icon></a>
+            <div class="snippet" *ngIf="app.id && snippetById.get(app.id) as sn">{{ sn.before }}<mark *ngIf="sn.hit">{{ sn.hit }}</mark>{{ sn.after }}</div>
           </td>
           <td>{{ app.appliedTitle }}</td>
           <td class="nowrap">{{ shortDate(app.applyDate) }}</td>
-          <td>{{ app.location }}</td>
+          <td>{{ app.location }}<span class="wt" *ngIf="app.workType"> · {{ app.workType }}</span></td>
           <td><app-status-badge [status]="app.status"></app-status-badge></td>
           <td>
             <app-due-chip *ngIf="app.id && nextById.get(app.id) as n" [kind]="n.kind" [date]="n.date" [overdue]="n.overdue"></app-due-chip>
@@ -52,6 +53,7 @@
           <td><div class="d-flex align-center flex-wrap gap-2">
             <button class="btn-ghost btn-sm" (click)="viewCv(app)">View CV</button>
             <button class="btn-ghost btn-sm" (click)="editApplication(app)">Edit</button>
+            <button class="btn-ghost btn-sm" (click)="cloneApplication(app)" title="New application copied from this one">Clone</button>
             <button class="btn-danger btn-sm" (click)="deleteApp(app)">Delete</button>
           </div></td>
         </tr>

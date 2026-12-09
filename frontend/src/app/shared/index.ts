@@ -26,3 +26,4 @@ export { BarChartComponent, BarSeries }        from './components/bar-chart/bar-
 export { DueChipComponent }                    from './components/due-chip/due-chip.component';
 export { CountUpComponent }                    from './components/count-up/count-up.component';
 export { ProgressRingComponent }               from './components/progress-ring/progress-ring.component';
+export { StatusTimelineComponent }             from './components/status-timeline/status-timeline.component';

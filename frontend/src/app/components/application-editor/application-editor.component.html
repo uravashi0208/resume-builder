@@ -30,6 +30,10 @@
           <app-input-field label="Location" placeholder="e.g. Bangalore, India" formControlName="location"></app-input-field>
           <app-select-field label="Status" [options]="statusOptions" formControlName="status"></app-select-field>
         </div>
+        <div class="d-grid grid-2 gap-3">
+          <app-select-field label="Work Type" placeholder="— Not set —" [allowEmpty]="true" [options]="workTypeOptions" formControlName="workType"></app-select-field>
+          <app-select-field label="Source" placeholder="— Not set —" [allowEmpty]="true" [options]="sourceOptions" hint="Where did you find this job?" formControlName="source"></app-select-field>
+        </div>
         <app-input-field label="Job Link" type="url" placeholder="https://company.com/careers/12345" hint="Link to the original job posting" formControlName="jobUrl"></app-input-field>
         <app-rich-editor label="Job Description" placeholder="Paste the job description here, so you can read it later..."
           minHeight="220px" formControlName="jobDescription"></app-rich-editor>
@@ -51,7 +55,29 @@
             <app-input-field label="Phone" placeholder="+48 123 456 789" formControlName="recruiterPhone"></app-input-field>
           </div>
         </app-form-section>
+
+        <app-form-section title="Salary">
+          <div class="d-grid grid-2 gap-3">
+            <app-input-field label="Expected" placeholder="e.g. €5,000 / month" formControlName="expectedSalary"></app-input-field>
+            <app-input-field label="Offered" placeholder="e.g. €4,800 / month" formControlName="offeredSalary"></app-input-field>
+          </div>
+        </app-form-section>
       </ng-container>
+
+      <app-form-section *ngIf="activeSection === 'cover'" formGroupName="company" title="Cover Letter">
+        <div class="d-grid grid-2 gap-3">
+          <app-input-field label="Hiring manager" placeholder="e.g. Ms Anna Kowalska" hint="Empty = “Dear Hiring Manager,”" formControlName="letterRecipient"></app-input-field>
+          <app-select-field label="Closing" [options]="closingOptions" formControlName="letterClosing"></app-select-field>
+        </div>
+        <app-rich-editor label="Letter body" placeholder="I am writing to apply for …" minHeight="320px" formControlName="coverLetter"></app-rich-editor>
+        <p class="note">Write only the body. Your address block, date, recipient, subject line, greeting and signature are added automatically (see the preview).</p>
+        <div class="letter-actions">
+          <button type="button" class="btn-ghost" (click)="insertTemplate()">Insert professional template</button>
+          <button type="button" class="btn-primary" (click)="downloadLetter()" [disabled]="downloading">
+            <app-icon name="download" [size]="15"></app-icon> {{ downloading ? 'Preparing…' : 'Download PDF' }}
+          </button>
+        </div>
+      </app-form-section>
 
       <app-cv-form *ngIf="activeSection !== 'company'" [form]="profileForm" [section]="$any(activeSection)"></app-cv-form>
 
@@ -65,10 +91,13 @@
     <!-- Right: live plain view of the CV (read-only) -->
     <aside class="preview">
       <div class="preview-head">
-        <span class="eyebrow">Live preview</span>
+        <span class="eyebrow">{{ activeSection === 'cover' ? 'Letter preview' : 'Live preview' }}</span>
         <span class="hint">Updates as you type</span>
       </div>
-      <div class="preview-scroll"><app-cv-plain [profile]="previewProfile"></app-cv-plain></div>
+      <div class="preview-scroll">
+        <app-cover-letter *ngIf="activeSection === 'cover'; else cvPreview" [letter]="letterPreview"></app-cover-letter>
+        <ng-template #cvPreview><app-cv-plain [profile]="previewProfile"></app-cv-plain></ng-template>
+      </div>
     </aside>
   </form>
 </div>

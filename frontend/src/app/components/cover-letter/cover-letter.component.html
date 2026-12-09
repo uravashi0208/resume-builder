@@ -1,0 +1,26 @@
+<article class="cl-sheet" *ngIf="letter">
+
+  <header class="cl-head">
+    <h2 class="cl-name">{{ letter.senderName || 'Your name' }}</h2>
+    <p class="cl-contact" *ngIf="letter.contactLine">{{ letter.contactLine }}</p>
+    <p class="cl-links" *ngIf="letter.linksLine">{{ letter.linksLine }}</p>
+  </header>
+
+  <p class="cl-date">{{ letter.date }}</p>
+
+  <address class="cl-to">
+    <span>{{ letter.recipientName || 'Hiring Manager' }}</span>
+    <strong *ngIf="letter.companyName">{{ letter.companyName }}</strong>
+    <span *ngIf="letter.companyLocation">{{ letter.companyLocation }}</span>
+  </address>
+
+  <p class="cl-subject">Subject: {{ letter.subject }}</p>
+  <p class="cl-greeting">{{ letter.salutation }}</p>
+
+  <div class="cl-body" [innerHTML]="letter.bodyHtml"></div>
+
+  <div class="cl-sign">
+    <p>{{ letter.closing }}</p>
+    <p class="cl-sig">{{ letter.signatureName }}</p>
+  </div>
+</article>

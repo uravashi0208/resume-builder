@@ -9,11 +9,13 @@ const {
   updateApplication,
   deleteApplication,
   exportMyData,
+  searchApplications,
 } = require("../controllers/applicationController");
 
 router.post("/", verifyToken, createApplication);
 router.get("/", verifyToken, getMyApplications);
-router.get("/export", verifyToken, exportMyData);   // must stay ABOVE "/:id"
+router.get("/export", verifyToken, exportMyData);   // "/export" and "/search" must stay ABOVE "/:id"
+router.get("/search", verifyToken, searchApplications);
 router.get("/:id", verifyToken, getApplicationById);
 router.patch("/:id", verifyToken, updateApplication);
 router.delete("/:id", verifyToken, deleteApplication);

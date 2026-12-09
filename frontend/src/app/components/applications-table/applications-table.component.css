@@ -16,3 +16,8 @@ app-status-filter { margin-bottom: 1.25rem; }
 .nowrap { white-space: nowrap; }
 .job-link { display: inline-flex; vertical-align: middle; margin-left: .35rem; color: var(--brand); }
 .job-link:hover { color: var(--brand-dark); }
+
+/* where the search word was found inside the job description */
+.snippet { max-width: 46ch; margin-top: .2rem; font-size: var(--fs-xs); font-weight: 400; line-height: 1.4; color: var(--text-muted); }
+.snippet mark { padding: 0 2px; border-radius: 3px; color: var(--text-primary); background: var(--warning-bg); }
+.wt { color: var(--text-muted); }

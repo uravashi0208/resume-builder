@@ -2,7 +2,7 @@
 // Pure functions behind the dashboard numbers (no Angular, easy to test).
 
 import {
-  ACTIVE_STATUSES, APPLICATION_STATUSES, Application, ApplicationStatus, INTERVIEW_STAGE_STATUSES,
+  ACTIVE_STATUSES, APPLICATION_STATUSES, Application, ApplicationStatus, INTERVIEW_STAGE_STATUSES, RESPONDED_STATUSES,
 } from './application.model';
 import { MONTHS, addDays, daysBetween, monthKey, todayIso } from '../shared/utils/date';
 
@@ -19,6 +19,14 @@ export interface FunnelStep {
   status: ApplicationStatus;   // colour of the step
   count: number;
   pct: number;                 // % of all applications (0-100)
+}
+
+export interface SourceStat {
+  source: string;
+  applications: number;
+  responses: number;      // got any reply: interview, offer, accepted or rejected
+  interviews: number;
+  responseRate: number;   // 0-100
 }
 
 export interface UpcomingItem {
@@ -41,12 +49,16 @@ export interface DashboardStats {
   byStatus: { status: ApplicationStatus; count: number }[];  // only statuses that have at least one
   monthly: MonthStat[];         // last N months, oldest first
   funnel: FunnelStep[];         // Applied -> Interview -> Offer -> Accepted
+  bySource: SourceStat[];       // best response rate first; only applications that have a source
   upcoming: UpcomingItem[];
 }
 
 /** an application "reached an interview" if its status says so or an interview date was entered */
 export const reachedInterview = (a: Application): boolean =>
   INTERVIEW_STAGE_STATUSES.includes(a.status) || !!a.interviewDate;
+
+/** the company replied in some way (status says so, or an interview date was entered) */
+export const gotResponse = (a: Application): boolean => RESPONDED_STATUSES.includes(a.status) || !!a.interviewDate;
 
 const isActive = (a: Application) => ACTIVE_STATUSES.includes(a.status);
 
@@ -88,6 +100,13 @@ export function buildDashboardStats(apps: Application[], now: Date = new Date(),
   const step = (label: string, status: ApplicationStatus, count: number): FunnelStep =>
     ({ label, status, count, pct: apps.length ? Math.round((count / apps.length) * 100) : 0 });
 
+  const sources = new Map<string, Application[]>();
+  for (const a of apps) if (a.source) sources.set(a.source, [...(sources.get(a.source) ?? []), a]);
+  const bySource: SourceStat[] = [...sources].map(([source, list]) => {
+    const responses = list.filter(gotResponse).length;
+    return { source, applications: list.length, responses, interviews: list.filter(reachedInterview).length, responseRate: Math.round((responses / list.length) * 100) };
+  }).sort((x, y) => y.responseRate - x.responseRate || y.applications - x.applications);
+
   return {
     total: apps.length,
     active: apps.filter(isActive).length,
@@ -100,6 +119,7 @@ export function buildDashboardStats(apps: Application[], now: Date = new Date(),
       .filter((s) => s.count > 0),
     monthly,
     funnel: [step('Applied', 'Applied', apps.length), step('Interview', 'Interview', interviewTotal), step('Offer', 'Offer', offers), step('Accepted', 'Accepted', accepted)],
+    bySource,
     upcoming,
   };
 }

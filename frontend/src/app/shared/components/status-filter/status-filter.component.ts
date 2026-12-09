@@ -12,7 +12,7 @@ export type StatusFilterValue = 'All' | ApplicationStatus;
   template: `
     <div class="strip glass">
       <div class="top">
-        <div class="total"><span class="n">{{ total }}</span><span class="l">{{ total === 1 ? 'application' : 'applications' }}</span></div>
+        <div class="total"><span class="n">{{ total }}</span><span class="total-label">{{ total === 1 ? 'application' : 'applications' }}</span></div>
         <app-status-bar class="bar" [items]="counts"></app-status-bar>
       </div>
 
@@ -32,7 +32,7 @@ export type StatusFilterValue = 'All' | ApplicationStatus;
     .top { display: flex; align-items: center; gap: 1.5rem; }
     .total { display: flex; align-items: baseline; gap: .5rem; flex: none; }
     .n { font-family: var(--font-display); font-size: 2.6rem; font-weight: 600; line-height: 1; letter-spacing: -.02em; color: var(--text-primary); }
-    .l { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+    .total-label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
     .bar { flex: 1; min-width: 0; }
 
     .pills { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }

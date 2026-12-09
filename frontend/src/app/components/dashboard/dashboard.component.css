@@ -17,7 +17,7 @@
   background-image: radial-gradient(rgba(255, 255, 255, .07) 1px, transparent 1px); background-size: 3px 3px; }
 
 /* slowly drifting light blobs */
-.orb { position: absolute; z-index: -1; border-radius: 50%; filter: blur(64px); pointer-events: none; animation: drift 16s ease-in-out infinite alternate; }
+.d-orb { position: absolute; z-index: -1; border-radius: 50%; filter: blur(64px); pointer-events: none; animation: drift 16s ease-in-out infinite alternate; }
 .o1 { width: 300px; height: 300px; top: -110px; right: 6%;  background: var(--pink);    opacity: .5; }
 .o2 { width: 260px; height: 260px; bottom: -140px; left: 28%; background: var(--apricot); opacity: .32; animation-delay: -6s; }
 .o3 { width: 220px; height: 220px; top: 38%; left: -90px;  background: var(--mint);    opacity: .22; animation-delay: -10s; }
@@ -26,9 +26,9 @@
 .hero-top { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 1.25rem; }
 .kicker { display: inline-flex; align-items: center; gap: .6rem; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, .72); }
 .kicker::before { content: ''; width: 26px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--apricot), var(--pink)); }
-.hero-title { margin-top: .55rem; font-family: var(--font-display); font-weight: 600; font-size: clamp(2rem, 4.4vw, 3.3rem); line-height: 1.05; letter-spacing: -.025em; text-shadow: 0 6px 30px rgba(0, 0, 0, .25); }
-.hero-title em { font-style: italic; background: linear-gradient(90deg, var(--apricot), var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.hero-sub { margin-top: .7rem; max-width: 46ch; font-size: var(--fs-lg); color: rgba(255, 255, 255, .8); }
+.d-title { margin-top: .55rem; font-family: var(--font-display); font-weight: 600; font-size: clamp(2rem, 4.4vw, 3.3rem); line-height: 1.05; letter-spacing: -.025em; text-shadow: 0 6px 30px rgba(0, 0, 0, .25); }
+.d-title em { font-style: italic; background: linear-gradient(90deg, var(--apricot), var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.d-sub { margin-top: .7rem; max-width: 46ch; font-size: var(--fs-lg); color: rgba(255, 255, 255, .8); }
 
 .hero-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 .btn-light { padding: .62rem 1.1rem; border-radius: var(--r-md); font-size: var(--fs-md); font-weight: 600; color: #fff; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .3); backdrop-filter: blur(8px); transition: background var(--t-fast), border-color var(--t-fast); }
@@ -58,7 +58,6 @@
 /* ═════════ Panels ═════════ */
 .panels { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.25rem; margin-top: 1.25rem; }
 .panel { padding: 1.35rem 1.5rem; }
-.pipeline { margin-top: 1.25rem; }
 .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
 .panel-head h3 { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 600; }
 .panel-head span { font-size: var(--fs-xs); color: var(--text-muted); }
@@ -93,6 +92,14 @@ app-status-bar.stack { margin-top: 1.6rem; }
 .legend span { display: inline-flex; align-items: center; gap: .45rem; }
 .legend b { color: var(--text-primary); }
 
+/* where responses come from */
+.src { margin-bottom: 1rem; }
+.src-top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: .4rem; font-size: var(--fs-md); }
+.src-top span { font-size: var(--fs-sm); color: var(--text-muted); }
+.src-top b { color: var(--text-primary); }
+.src .fill { background: var(--grad-brand); box-shadow: 0 0 14px -2px var(--brand-glow); }
+.src small { display: block; margin-top: .3rem; font-size: var(--fs-xs); color: var(--text-muted); }
+
 @media (max-width: 960px) {
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kpi:nth-child(odd) { border-left: 0; }
@@ -105,5 +112,5 @@ app-status-bar.stack { margin-top: 1.6rem; }
   .step { grid-template-columns: 90px minmax(0, 1fr) 70px; gap: .6rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .orb, .fill, .kpi, .reveal, .hero { animation: none; }
+  .d-orb, .fill, .kpi, .reveal, .hero { animation: none; }
 }

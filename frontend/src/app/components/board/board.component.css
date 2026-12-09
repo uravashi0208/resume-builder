@@ -9,6 +9,7 @@
   background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid var(--st, var(--brand)); border-radius: var(--r-lg);
   box-shadow: var(--shadow-xs); transition: background var(--t-fast), border-color var(--t-fast);
 }
+.col.is-empty { flex-basis: 172px; }      /* columns without cards stay slim so all 7 fit on a wide screen */
 .col.over { background: var(--st-bg, var(--bg-subtle)); border-color: var(--st, var(--brand)); }
 
 .col-head { display: flex; align-items: center; justify-content: space-between; }

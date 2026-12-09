@@ -2,13 +2,13 @@
 
   <!-- ═════════ Hero ═════════ -->
   <section class="hero">
-    <span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
+    <span class="d-orb o1"></span><span class="d-orb o2"></span><span class="d-orb o3"></span>
 
     <div class="hero-top">
       <div class="hero-text">
         <p class="kicker">{{ dateLabel }}</p>
-        <h1 class="hero-title">{{ greeting }}<ng-container *ngIf="firstName">, <em>{{ firstName }}</em></ng-container></h1>
-        <p class="hero-sub">{{ headline }}</p>
+        <h1 class="d-title">{{ greeting }}<ng-container *ngIf="firstName">, <em>{{ firstName }}</em></ng-container></h1>
+        <p class="d-sub">{{ headline }}</p>
       </div>
       <div class="hero-actions">
         <button class="btn-primary" (click)="addApplication()">+ Add Application</button>
@@ -69,6 +69,7 @@
       </section>
     </div>
 
+    <div class="panels second">
     <section class="card panel pipeline reveal" style="--i:3">
       <header class="panel-head"><h3>Your pipeline</h3><span>how far your applications get</span></header>
 
@@ -85,5 +86,17 @@
         <span *ngFor="let s of stats.byStatus" [ngClass]="'st-' + key(s.status)"><i></i>{{ s.status }} <b>{{ s.count }}</b></span>
       </div>
     </section>
+
+      <section class="card panel reveal" style="--i:4">
+        <header class="panel-head"><h3>Where responses come from</h3><span>by source</span></header>
+        <p class="note empty" *ngIf="!stats.bySource.length">Set a <strong>Source</strong> (LinkedIn, Referral …) on your applications to see which channel gets you the most replies.</p>
+        <div class="src" *ngFor="let s of stats.bySource">
+          <div class="src-top"><strong>{{ s.source }}</strong><span>{{ s.responses }} of {{ s.applications }} replied · <b>{{ s.responseRate }}%</b></span></div>
+          <span class="track"><span class="fill" [style.width.%]="s.responseRate"></span></span>
+          <small *ngIf="s.interviews">{{ s.interviews }} interview{{ s.interviews === 1 ? '' : 's' }}</small>
+        </div>
+        <p class="note" *ngIf="stats.bySource.length">A reply = interview, offer, accepted or rejected.</p>
+      </section>
+    </div>
   </ng-container>
 </div>

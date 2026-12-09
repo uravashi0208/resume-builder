@@ -16,6 +16,12 @@ export interface BackupFile {
   applications: Application[];
 }
 
+export interface SearchHit {
+  id: string;
+  /** text around the hit inside the job description ('' when the words were found elsewhere) */
+  snippet: string;
+}
+
 const LIST_KEY = 'applications';
 const itemKey = (id: string) => `application:${id}`;
 
@@ -54,6 +60,11 @@ export class ApplicationService {
         this.cache.remove(itemKey(id));
       })
     );
+  }
+
+  /** finds applications by words in the job description (and company, title, location, source, notes) */
+  searchApplications(q: string): Observable<SearchHit[]> {
+    return this.http.get<SearchHit[]>(`${this.apiUrl}/search`, { params: { q } });
   }
 
   /** everything (profile + every application with CV and job description) for the "Export backup" button */

@@ -1,6 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
    AUTH LAYOUT — used by <app-auth-layout> (Login + Register).
    Loaded globally via angular.json. Only design tokens from styles.css.
+   Generic names (.orb .paper .l .hero-*) are scoped under .auth-stage so they can never leak into other pages.
    ═══════════════════════════════════════════════════════════════ */
 .auth-stage {
   position: relative; isolation: isolate; overflow: hidden; min-height: 100vh;
@@ -10,10 +11,10 @@
 }
 
 /* backdrop */
-.orb { position: absolute; z-index: -1; border-radius: 50%; filter: blur(70px); opacity: .5; animation: drift 18s ease-in-out infinite alternate; }
-.orb-1 { width: 46vmax; height: 46vmax; left: -14vmax; top: -16vmax; background: radial-gradient(circle, var(--brand-light), transparent 65%); }
-.orb-2 { width: 38vmax; height: 38vmax; right: -10vmax; top: -8vmax; background: radial-gradient(circle, var(--pink), transparent 65%); opacity: .38; animation-duration: 22s; animation-delay: -6s; }
-.orb-3 { width: 42vmax; height: 42vmax; right: 6vmax; bottom: -22vmax; background: radial-gradient(circle, var(--apricot), transparent 65%); opacity: .42; animation-duration: 26s; animation-delay: -12s; }
+.auth-stage .orb { position: absolute; z-index: -1; border-radius: 50%; filter: blur(70px); opacity: .5; animation: drift 18s ease-in-out infinite alternate; }
+.auth-stage .orb-1 { width: 46vmax; height: 46vmax; left: -14vmax; top: -16vmax; background: radial-gradient(circle, var(--brand-light), transparent 65%); }
+.auth-stage .orb-2 { width: 38vmax; height: 38vmax; right: -10vmax; top: -8vmax; background: radial-gradient(circle, var(--pink), transparent 65%); opacity: .38; animation-duration: 22s; animation-delay: -6s; }
+.auth-stage .orb-3 { width: 42vmax; height: 42vmax; right: 6vmax; bottom: -22vmax; background: radial-gradient(circle, var(--apricot), transparent 65%); opacity: .42; animation-duration: 26s; animation-delay: -12s; }
 .grid-fade {
   position: absolute; inset: 0; z-index: -1; pointer-events: none; background-size: 44px 44px;
   background-image: linear-gradient(var(--brand-glow) 1px, transparent 1px), linear-gradient(90deg, var(--brand-glow) 1px, transparent 1px);
@@ -26,24 +27,24 @@
 .auth-hero { display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; max-width: 640px; animation: fadeUp .7s cubic-bezier(.2,.7,.2,1) both; }
 /* brand mark itself: <app-brand> */
 .auth-brand { margin-bottom: 1.4rem; font-size: var(--fs-lg); color: var(--text-primary); }
-.hero-title { font-size: clamp(2.4rem, 5.2vw, 4.1rem); margin-top: .2rem; }
-.hero-title em { font-style: italic; font-weight: 500; padding-right: .06em; }
-.hero-sub { max-width: 34rem; font-size: var(--fs-lg); line-height: 1.65; color: var(--text-secondary); }
+.auth-stage .hero-title { font-size: clamp(2.4rem, 5.2vw, 4.1rem); margin-top: .2rem; }
+.auth-stage .hero-title em { font-style: italic; font-weight: 500; padding-right: .06em; }
+.auth-stage .hero-sub { max-width: 34rem; font-size: var(--fs-lg); line-height: 1.65; color: var(--text-secondary); }
 .hero-points { list-style: none; display: grid; gap: .7rem; margin-top: .3rem; }
 .hero-points li { display: flex; align-items: center; gap: .7rem; font-size: var(--fs-md); font-weight: 600; color: var(--text-secondary); }
 .hero-points .tick { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: var(--r-pill); color: var(--brand); background: var(--brand-soft-2); }
 
 /* floating paper stack */
-.paper-stage { position: relative; width: min(100%, 430px); height: 250px; margin-top: 1.4rem; perspective: 900px; }
-.paper { position: absolute; width: 210px; height: 270px; border-radius: var(--r-lg); background: var(--bg-card); box-shadow: var(--shadow-lg); }
-.paper-back  { left: 130px; top: -6px; transform: rotateY(-14deg) rotateZ(7deg); background: var(--grad-brand-soft); animation: float 7s ease-in-out infinite -2s; }
-.paper-front { left: 20px; top: 10px; padding: 18px; display: flex; flex-direction: column; gap: 8px; transform: rotateY(10deg) rotateZ(-5deg); animation: float 6s ease-in-out infinite; }
+.auth-stage .paper-stage { position: relative; width: min(100%, 430px); height: 250px; margin-top: 1.4rem; perspective: 900px; }
+.auth-stage .paper { position: absolute; width: 210px; height: 270px; border-radius: var(--r-lg); background: var(--bg-card); box-shadow: var(--shadow-lg); }
+.auth-stage .paper-back  { left: 130px; top: -6px; transform: rotateY(-14deg) rotateZ(7deg); background: var(--grad-brand-soft); animation: float 7s ease-in-out infinite -2s; }
+.auth-stage .paper-front { left: 20px; top: 10px; padding: 18px; display: flex; flex-direction: column; gap: 8px; transform: rotateY(10deg) rotateZ(-5deg); animation: float 6s ease-in-out infinite; }
 .p-head   { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
 .p-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--grad-brand); flex: none; }
-.l { display: block; height: 6px; border-radius: 4px; background: var(--border); }
-.l.soft { background: var(--bg-subtle); margin-top: 6px; }
-.l.bar  { height: 14px; background: var(--brand-soft); margin: 5px 0 2px; }
-.w90 { width: 90%; } .w85 { width: 85%; } .w80 { width: 80%; } .w70 { width: 70%; } .w60 { width: 80px; } .w55 { width: 55%; } .w40 { width: 52px; }
+.auth-stage .l { display: block; height: 6px; border-radius: 4px; background: var(--border); }
+.auth-stage .l.soft { background: var(--bg-subtle); margin-top: 6px; }
+.auth-stage .l.bar  { height: 14px; background: var(--brand-soft); margin: 5px 0 2px; }
+.auth-stage .w90 { width: 90%; } .w85 { width: 85%; } .w80 { width: 80%; } .w70 { width: 70%; } .w60 { width: 80px; } .w55 { width: 55%; } .w40 { width: 52px; }
 .float-badge { position: absolute; padding: .45rem .8rem; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; color: var(--text-primary); background: var(--glass-bg); box-shadow: var(--shadow-md); animation: float 5s ease-in-out infinite; }
 .fb-1 { right: 0; top: 24px; color: var(--success); animation-delay: -1s; }
 .fb-2 { right: 40px; bottom: 6px; color: var(--pink); animation-delay: -3s; }
@@ -65,7 +66,10 @@
 .auth-fine { margin-top: 1rem; text-align: center; font-size: var(--fs-xs); color: var(--text-muted); }
 
 @media (max-width: 960px) { .auth-stage { grid-template-columns: 1fr; padding: 1.25rem; } .auth-hero { display: none; } .auth-card { padding: 1.4rem 1.4rem 1.6rem; } }
-@media (prefers-reduced-motion: reduce) { .orb, .paper, .float-badge, .auth-hero, .auth-panel { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .auth-stage .orb, .auth-stage .paper, .float-badge, .auth-hero, .auth-panel { animation: none !important; } }
 .switch-link   { margin-top: 1.2rem; text-align: center; font-size: var(--fs-md); color: var(--text-muted); }
 .switch-link a { color: var(--brand); font-weight: 700; }
 .switch-link a:hover { color: var(--pink); }
+
+/* Sign in / Create account tabs: never break a label over two lines */
+.auth-switch > * { white-space: nowrap; }

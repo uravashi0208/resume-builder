@@ -3,6 +3,8 @@
 
 export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+export const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** today (local) as yyyy-mm-dd */
@@ -17,6 +19,12 @@ export const monthKey = (iso?: string | null): string => (iso ?? '').slice(0, 7)
 export function shortDate(iso?: string | null): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso ?? '');
   return m ? `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}` : (iso ?? '');
+}
+
+/** "2026-11-24" -> "24 November 2026" (letters); anything else is returned unchanged */
+export function longDate(iso?: string | null): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso ?? '');
+  return m ? `${+m[3]} ${MONTH_NAMES[+m[2] - 1]} ${m[1]}` : (iso ?? '');
 }
 
 /** "2026-11-24" -> { day: 24, month: 'Nov' } (for calendar-style tiles) */

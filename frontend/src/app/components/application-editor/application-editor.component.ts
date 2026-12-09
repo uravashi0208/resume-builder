@@ -9,7 +9,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ApplicationService } from '../../services/application.service';
 import { ProfileService } from '../../services/profile.service';
 import { CvFormService } from '../../services/cv-form.service';
-import { APPLICATION_STATUSES } from '../../models/application.model';
+import { APPLICATION_SOURCES, APPLICATION_STATUSES, LETTER_CLOSINGS, WORK_TYPES } from '../../models/application.model';
+import { CoverLetterData, buildCoverLetterData, hasPlaceholders, starterCoverLetterHtml } from '../../models/cover-letter';
+import { CoverLetterPdfService } from '../../services/cover-letter-pdf.service';
+import { stripTags } from '../../shared/utils/text';
+import { todayIso } from '../../shared/utils/date';
 import { CV_SECTIONS } from '../../models/cv-sections';
 import { Profile } from '../../models/profile.model';
 import { NavItem } from '../../shared/components/side-nav/side-nav.component';
@@ -23,20 +27,29 @@ export class ApplicationEditorComponent implements OnInit {
   readonly sections: NavItem[] = [
     { key: 'company', label: 'Company Details' },
     { key: 'tracking', label: 'Tracking & Contact' },
+    { key: 'cover', label: 'Cover Letter' },
     ...CV_SECTIONS,
   ];
   readonly statusOptions = APPLICATION_STATUSES.map((s) => ({ value: s, label: s }));
+  readonly workTypeOptions = WORK_TYPES.map((s) => ({ value: s, label: s }));
+  readonly sourceOptions = APPLICATION_SOURCES.map((s) => ({ value: s, label: s }));
+  readonly closingOptions = LETTER_CLOSINGS.map((s) => ({ value: s, label: s }));
 
   activeSection = 'company';
   form!: FormGroup;
   editingId: string | null = null;
+  /** "Clone": id of the application this new one is copied from, and its company (for the subtitle) */
+  cloneFromId: string | null = null;
+  cloneSource = '';
   saving = false;
+  downloading = false;
   loading = true;
   errorMsg = '';
 
   constructor(
     private fb: FormBuilder,
     private cv: CvFormService,
+    private letters: CoverLetterPdfService,
     private applicationService: ApplicationService,
     private profileService: ProfileService,
     private route: ActivatedRoute,
@@ -45,6 +58,7 @@ export class ApplicationEditorComponent implements OnInit {
 
   ngOnInit(): void {
     this.editingId = this.route.snapshot.paramMap.get('id');
+    this.cloneFromId = this.editingId ? null : (this.route.snapshot.queryParamMap?.get('from') ?? null);
     this.form = this.fb.group({
       company: this.fb.group({
         companyName: ['', Validators.required],
@@ -59,6 +73,13 @@ export class ApplicationEditorComponent implements OnInit {
         recruiterName: [''],
         recruiterEmail: ['', Validators.email],
         recruiterPhone: [''],
+        workType: [''],
+        source: [''],
+        expectedSalary: [''],
+        offeredSalary: [''],
+        coverLetter: [''],
+        letterRecipient: [''],
+        letterClosing: ['Kind regards'],
       }),
       profile: this.cv.build(),
     });
@@ -80,8 +101,46 @@ export class ApplicationEditorComponent implements OnInit {
 
   /** line under the page title: live company + role once typed */
   get subtitle(): string {
+    if (this.cloneSource) return `Copied from ${this.cloneSource} — change what is different.`;
     const { companyName, appliedTitle } = this.form.get('company')?.value ?? {};
     return [companyName, appliedTitle].filter(Boolean).join(' — ') || 'Company details, job description and the CV you send for it.';
+  }
+
+  /** the letter as it will look on paper — rebuilt only when the form changed (form.value is cached until then) */
+  private letterFor: unknown;
+  private letterCache: CoverLetterData | null = null;
+  get letterPreview(): CoverLetterData {
+    const v = this.form.value;
+    if (v !== this.letterFor) {
+      this.letterFor = v;
+      this.letterCache = buildCoverLetterData(v.company, v.profile);
+    }
+    return this.letterCache!;
+  }
+
+  /** fills the letter with a professional 4-paragraph starter (opening · experience · why this company · closing) */
+  insertTemplate() {
+    const ctrl = this.form.get('company.coverLetter')!;
+    if (stripTags(ctrl.value) && !confirm('Replace the current letter text with the template?')) return;
+    ctrl.setValue(starterCoverLetterHtml(this.form.get('company')!.value, this.profileForm.value));
+    ctrl.markAsDirty();
+  }
+
+  /** formal PDF: "<name>_<Applied_Title>.pdf" */
+  async downloadLetter() {
+    const company = this.form.get('company')!.value;
+    this.errorMsg = '';
+    if (!stripTags(company.coverLetter)) { this.errorMsg = 'Write the cover letter first.'; return; }
+    if (hasPlaceholders(company.coverLetter)
+        && !confirm('The letter still has [bracketed] prompts that are not filled in. Download anyway?')) return;
+    this.downloading = true;
+    try {
+      await this.letters.downloadFor(company, this.profileForm.value);
+    } catch {
+      this.errorMsg = 'Could not create the PDF. Please try again.';
+    } finally {
+      this.downloading = false;
+    }
   }
 
   get profileForm(): FormGroup {
@@ -95,8 +154,8 @@ export class ApplicationEditorComponent implements OnInit {
 
   private loadData() {
     if (!this.editingId) {
-      // new application: prefill the CV content from the user's saved profile
-      this.loadBaseProfile();
+      // new application: copy an existing one (Clone) or prefill the CV content from the user's saved profile
+      this.cloneFromId ? this.loadClone(this.cloneFromId) : this.loadBaseProfile();
       return;
     }
     this.applicationService.getApplicationById(this.editingId).subscribe({
@@ -118,6 +177,26 @@ export class ApplicationEditorComponent implements OnInit {
         this.errorMsg = 'Application not found.';
         this.loading = false;
       },
+    });
+  }
+
+  /**
+   * Clone: everything of the old application (details, job description, cover letter, recruiter, CV…) is copied;
+   * only what belongs to the old one is reset — status, dates and the offered salary.
+   */
+  private loadClone(sourceId: string) {
+    this.applicationService.getApplicationById(sourceId).subscribe({
+      next: (app) => {
+        if (this.form.dirty) return;
+        this.cloneSource = app.companyName;
+        const { profile, ...company } = app;
+        this.form.get('company')?.patchValue({
+          ...company, status: 'Applied', applyDate: todayIso(), interviewDate: '', followUpDate: '', offeredSalary: '',
+        });
+        profile ? this.cv.patch(this.profileForm, profile) : this.loadBaseProfile();
+        this.loading = false;
+      },
+      error: () => this.loadBaseProfile(),      // the original can not be read -> start from the profile instead
     });
   }
 

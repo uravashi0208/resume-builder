@@ -16,6 +16,8 @@ export interface SelectOption {
 export class SelectFieldComponent implements ControlValueAccessor {
   @Input() label = '';
   @Input() placeholder = '-- Select --';
+  /** optional field: the placeholder ("— Not set —") stays selectable so a chosen value can be cleared again */
+  @Input() allowEmpty = false;
   @Input() options: SelectOption[] = [];
   @Input() required = false;
   @Input() disabled = false;

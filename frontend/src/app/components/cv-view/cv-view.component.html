@@ -9,10 +9,16 @@
     <div meta class="chips" *ngIf="application">
       <span class="chip" *ngIf="application.applyDate"><app-icon name="calendar" [size]="14"></app-icon>Applied {{ shortDate(application.applyDate) }}</span>
       <span class="chip" *ngIf="application.location"><app-icon name="pin" [size]="14"></app-icon>{{ application.location }}</span>
+      <span class="chip" *ngIf="application.workType">{{ application.workType }}</span>
       <app-status-badge [status]="application.status"></app-status-badge>
+      <span class="chip" *ngIf="application.source">via {{ application.source }}</span>
       <a class="chip" *ngIf="jobLink" [href]="jobLink" target="_blank" rel="noopener noreferrer"><app-icon name="link" [size]="14"></app-icon>Job posting</a>
       <span class="chip" *ngIf="application.interviewDate"><app-icon name="calendar" [size]="14"></app-icon>Interview {{ shortDate(application.interviewDate) }}</span>
       <span class="chip" *ngIf="application.followUpDate"><app-icon name="calendar" [size]="14"></app-icon>Follow-up {{ shortDate(application.followUpDate) }}</span>
+    </div>
+    <div meta class="chips" *ngIf="application?.expectedSalary || application?.offeredSalary">
+      <span class="chip" *ngIf="application?.expectedSalary">Expected {{ application?.expectedSalary }}</span>
+      <span class="chip" *ngIf="application?.offeredSalary">Offered {{ application?.offeredSalary }}</span>
     </div>
     <div meta class="chips" *ngIf="hasRecruiter">
       <span class="chip" *ngIf="application?.recruiterName"><app-icon name="user" [size]="14"></app-icon>{{ application?.recruiterName }}</span>
@@ -20,10 +26,11 @@
       <a class="chip" *ngIf="telHref" [href]="'tel:' + telHref"><app-icon name="phone" [size]="14"></app-icon>{{ application?.recruiterPhone }}</a>
     </div>
 
+    <button class="btn-secondary" *ngIf="application" (click)="clone()" title="New application copied from this one">Clone</button>
     <button class="btn-secondary" (click)="back()"><app-icon name="back" [size]="14"></app-icon> Back</button>
   </app-page-header>
 
-  <app-segmented-tabs *ngIf="hasJobDescription" class="switcher" [options]="tabs" [value]="view" (valueChange)="setView($event)"></app-segmented-tabs>
+  <app-segmented-tabs *ngIf="tabs.length > 1" class="switcher" [options]="tabs" [value]="view" (valueChange)="setView($event)"></app-segmented-tabs>
 
   <app-state *ngIf="loading" [loading]="true"></app-state>
   <app-state *ngIf="!loading && !profile" message="No profile found. Please create your profile first."></app-state>
@@ -33,11 +40,29 @@
     <section class="pane" *ngIf="hasJobDescription && (view === 'jd' || view === 'both')">
       <div class="jd-card card">
         <h3 class="card-title">Job Description</h3>
-        <div class="jd-body" [innerHTML]="application?.jobDescription"></div>
+        <div class="jd-body rich" [innerHTML]="application?.jobDescription"></div>
       </div>
     </section>
 
-    <section class="pane" *ngIf="profile && (view === 'cv' || view === 'both' || !hasJobDescription)">
+    <section class="pane" *ngIf="hasCoverLetter && view === 'cover'">
+      <div class="letter-bar">
+        <span class="note">Laid out as a formal letter — the PDF looks exactly like this.</span>
+        <button class="btn-primary" (click)="downloadCoverLetter()" [disabled]="downloading">
+          <app-icon name="download" [size]="15"></app-icon> {{ downloading ? 'Preparing…' : 'Download PDF' }}
+        </button>
+      </div>
+      <p class="msg-error mb-2" *ngIf="downloadError">{{ downloadError }}</p>
+      <app-cover-letter [letter]="letter"></app-cover-letter>
+    </section>
+
+    <section class="pane" *ngIf="history.length && view === 'history'">
+      <div class="jd-card card">
+        <h3 class="card-title">Status history</h3>
+        <app-status-timeline [history]="history"></app-status-timeline>
+      </div>
+    </section>
+
+    <section class="pane" *ngIf="profile && (view === 'cv' || view === 'both' || tabs.length === 1)">
       <app-cv-plain [profile]="profile"></app-cv-plain>
     </section>
   </div>

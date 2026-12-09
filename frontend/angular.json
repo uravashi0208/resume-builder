@@ -15,10 +15,19 @@
             "outputPath": "dist/resume-builder-frontend",
             "index": "src/index.html",
             "main": "src/main.ts",
-            "polyfills": ["zone.js"], 
+            "polyfills": [
+              "zone.js"
+            ],
             "tsConfig": "tsconfig.json",
-            "styles": ["src/styles.css", "src/auth.css"],
-            "scripts": []
+            "styles": [
+              "src/styles.css",
+              "src/auth.css"
+            ],
+            "scripts": [],
+            "allowedCommonJsDependencies": [
+              "pdfmake/build/pdfmake",
+              "pdfmake/build/vfs_fonts"
+            ]
           },
           "configurations": {
             "production": {

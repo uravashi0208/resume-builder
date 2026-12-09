@@ -25,6 +25,7 @@ import { StateComponent } from './components/state/state.component';
 import { SpinnerComponent } from './components/spinner/spinner.component';
 import { StatusBarComponent } from './components/status-bar/status-bar.component';
 import { StatusFilterComponent } from './components/status-filter/status-filter.component';
+import { StatusTimelineComponent } from './components/status-timeline/status-timeline.component';
 import { BarChartComponent } from './components/bar-chart/bar-chart.component';
 import { DueChipComponent } from './components/due-chip/due-chip.component';
 import { CountUpComponent } from './components/count-up/count-up.component';
@@ -52,6 +53,7 @@ const SHARED_COMPONENTS = [
   SpinnerComponent,
   StatusBarComponent,
   StatusFilterComponent,
+  StatusTimelineComponent,
   BarChartComponent,
   DueChipComponent,
   CountUpComponent,

@@ -167,6 +167,7 @@ Write once, use everywhere. All are declared in `SharedModule`.
 | `<app-status-filter [counts] [(value)]>` | applications summary strip: total + bar + clickable status pills = the status filter |
 | `<app-bar-chart [labels] [series]>` | small grouped bar chart in plain CSS (dashboard) |
 | `<app-due-chip kind date overdue>` | "Interview · 3 Dec 2026" / "Follow-up · overdue" pill (table, board, dashboard) |
+| `<app-status-timeline [history]>` | vertical timeline of status changes (date, time, days since the previous step) |
 | `<app-count-up [value] suffix>` | number that counts up when it appears (respects reduced-motion) |
 | `<app-progress-ring [value]>` | animated circular progress; centre content is projected |
 | `<app-segmented-tabs [options] [(value)]>` | CV / Job description / Side by side switcher |

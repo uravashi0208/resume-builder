@@ -1,4 +1,4 @@
-<div class="page-shell" style="--page-w:1560px">
+<div class="page-shell" style="--page-w:1760px">
   <app-page-header eyebrow="Job tracker" title="Application" accent="board" subtitle="Drag a card to another column to change its status.">
     <button class="btn-primary" (click)="add()"><span class="plus">+</span> Add Application</button>
   </app-page-header>
@@ -7,7 +7,7 @@
   <app-state *ngIf="loading" [loading]="true"></app-state>
 
   <div class="board" *ngIf="!loading">
-    <section class="col" *ngFor="let c of columns" [ngClass]="'st-' + key(c.status)" [class.over]="overStatus === c.status"
+    <section class="col" *ngFor="let c of columns" [ngClass]="'st-' + key(c.status)" [class.over]="overStatus === c.status" [class.is-empty]="!c.items.length"
              (dragover)="onDragOver($event, c.status)" (dragleave)="onDragLeave(c.status)" (drop)="onDrop($event, c.status)">
 
       <header class="col-head">
@@ -25,7 +25,7 @@
           </div>
           <div class="ti">{{ a.appliedTitle }}</div>
           <div class="meta">
-            <span>{{ shortDate(a.applyDate) }}</span><span *ngIf="a.location">· {{ a.location }}</span>
+            <span>{{ shortDate(a.applyDate) }}</span><span *ngIf="a.location">· {{ a.location }}</span><span *ngIf="a.workType">· {{ a.workType }}</span>
           </div>
           <app-due-chip *ngIf="a.id && nextById.get(a.id) as n" [kind]="n.kind" [date]="n.date" [overdue]="n.overdue"></app-due-chip>
 
